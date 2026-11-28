@@ -2,7 +2,7 @@
 
 Mi portafolio personal. Soy estudiante de Ingeniería Civil Informática y técnico de nivel medio en telecomunicaciones. Aquí reúno mis proyectos, mis habilidades, mi formación y cómo contactarme.
 
-**Sitio en vivo:** https://isaiasortizc.github.io
+**Sitio en vivo:** https://portfolio.isatrollxd-ab.workers.dev
 
 ## Qué contiene
 
@@ -17,7 +17,7 @@ Mi portafolio personal. Soy estudiante de Ingeniería Civil Informática y técn
 | Proyecto | Descripción | Tecnologías |
 |---|---|---|
 | [ConviData](https://github.com/IsaiasOrtizC/sistema_convivenciacss) | Sistema web para registrar y dar seguimiento a casos de convivencia escolar. Proyecto en equipo para Ingeniería de Software II. | Python, Django, Django REST Framework, PostgreSQL, JWT, React, TypeScript, Vite |
-| [EasyFood](https://github.com/IsaiasOrtizC/Easyfood) | Plataforma web para encontrar dónde comer, con filtros, favoritos y reseñas. Proyecto de Innovación y Emprendimiento. | HTML, CSS, JavaScript, Bootstrap, Python |
+| [EasyFood](https://github.com/IsaiasOrtizC/Easyfood) | (Proyecto escolar)Plataforma web para encontrar dónde comer, con filtros, favoritos y reseñas. Proyecto de Innovación y Emprendimiento. | HTML, CSS, JavaScript, Bootstrap, Python |
 
 ## Cómo está hecho
 
