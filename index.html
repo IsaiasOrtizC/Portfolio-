@@ -281,6 +281,37 @@ footer .wrap { padding-block: 1.5rem; display: flex; justify-content: space-betw
 }
 
 
+/* La señal conecta la portada con el centro de cada título de sección. */
+main { position: relative }
+.scroll-route { display: none }
+@media (prefers-reduced-motion: no-preference) {
+  .enhanced .scroll-route {
+    display: block; position: absolute; z-index: 2; pointer-events: none;
+    left: max(calc((100% - 76rem) / 4), clamp(.625rem,2.25vw,2.25rem));
+    width: 2px; background: rgb(126 151 134 / 45%);
+  }
+  .route-fill {
+    position: absolute; inset: 0; transform: scaleY(0); transform-origin: center top;
+    background: linear-gradient(#addfbd, #dcb064 60%, #edc677);
+  }
+  .route-node {
+    position: absolute; left: 50%; width: .54rem; height: .54rem; border-radius: 50%;
+    transform: translate(-50%,-50%); border: 1px solid #91a594; background: #20382e;
+    transition: background-color 180ms, border-color 180ms;
+  }
+  .route-node.is-passed { background: #edc677; border-color: #5c4926 }
+  .route-head { position: absolute; inset: 0 auto auto 50% }
+  .route-head::before {
+    content: ""; position: absolute; width: .64rem; height: .64rem; border-radius: 50%;
+    transform: translate(-50%,-50%); background: #ffde92; border: 1px solid #705a31;
+    box-shadow: 0 0 0 .2rem #dfba652e, 0 0 .75rem #fbd4878c;
+  }
+  @media (max-width: 42rem) {
+    .enhanced .scroll-route { width: 1px }
+    .route-node { width: .34rem; height: .34rem }
+    .route-head::before { width: .45rem; height: .45rem; box-shadow: 0 0 0 2px #dfba6530 }
+  }
+}
 </style>
 </head>
 <body>
@@ -301,6 +332,7 @@ footer .wrap { padding-block: 1.5rem; display: flex; justify-content: space-betw
   <div class="reading-progress" aria-hidden="true"></div>
 </header>
 <main id="contenido" tabindex="-1">
+  <div class="scroll-route" aria-hidden="true"><span class="route-fill"></span><span class="route-head"></span></div>
   <section class="hero" id="inicio" aria-labelledby="nombre">
     <canvas class="signal-art" aria-hidden="true"></canvas>
     <div class="wrap hero-grid">
@@ -495,6 +527,41 @@ matchMedia('(max-width: 54rem)').addEventListener('change', closeMenu);
 document.documentElement.classList.add('enhanced');
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const progress = header.querySelector('.reading-progress');
+const route = document.querySelector('.scroll-route');
+const routeFill = route.querySelector('.route-fill');
+const routeHead = route.querySelector('.route-head');
+const stops = Array.from(document.querySelectorAll('main section[aria-labelledby]'), section => {
+  const heading = document.getElementById(section.getAttribute('aria-labelledby'));
+  const node = document.createElement('span');
+  node.className = 'route-node';
+  route.insertBefore(node, routeHead);
+  return { heading, node, distance: 0 };
+});
+let routeLength = 0;
+let routeNeedsLayout = true;
+function measureRoute() {
+  // offsetTop evita que las animaciones de entrada desplacen los nodos.
+  const centers = stops.map(({heading}) => {
+    let y = heading.offsetHeight / 2;
+    for (let el = heading; el && el !== route.parentElement; el = el.offsetParent) y += el.offsetTop;
+    return y;
+  });
+  routeLength = centers[centers.length - 1] - centers[0];
+  route.style.top = centers[0] + 'px';
+  route.style.height = routeLength + 'px';
+  stops.forEach((stop,index) => {
+    stop.distance = centers[index] - centers[0];
+    stop.node.style.top = stop.distance + 'px';
+  });
+  routeNeedsLayout = false;
+}
+function updateRoute(fraction) {
+  if (routeNeedsLayout) measureRoute();
+  const distance = routeLength * fraction;
+  routeFill.style.transform = 'scaleY(' + fraction + ')';
+  routeHead.style.transform = 'translateY(' + distance + 'px)';
+  stops.forEach(stop => stop.node.classList.toggle('is-passed', stop.distance <= distance));
+}
 const revealTargets = document.querySelectorAll('.section h2, .project, .other-work, .about-copy, .skills > div, .edu li, .contact .reach');
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
@@ -544,6 +611,7 @@ function markSection() {
   if (motion.matches) {
     const fraction = scrollRange > 0 ? Math.max(0, Math.min(1, scrollY / scrollRange)) : 0;
     progress.style.transform = 'scaleX(' + fraction + ')';
+    updateRoute(fraction);
   }
   let current = sections.filter(section => section.getBoundingClientRect().top <= limit).pop();
   if (Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight) current = sections[sections.length - 1];
@@ -556,9 +624,18 @@ function scheduleUpdate() {
   if (!queued) { queued = true; requestAnimationFrame(markSection); }
 }
 addEventListener('scroll', scheduleUpdate, {passive:true});
-addEventListener('resize', scheduleUpdate);
-motion.addEventListener('change', scheduleUpdate);
-if ('ResizeObserver' in window) new ResizeObserver(scheduleUpdate).observe(document.body);
+function refreshLayout() {
+  routeNeedsLayout = true;
+  scheduleUpdate();
+}
+addEventListener('resize', refreshLayout);
+motion.addEventListener('change', refreshLayout);
+if ('ResizeObserver' in window) {
+  const layoutObserver = new ResizeObserver(refreshLayout);
+  for (const {heading} of stops) layoutObserver.observe(heading.closest('section'));
+  layoutObserver.observe(document.body);
+}
+document.fonts?.ready.then(refreshLayout);
 markSection();
 </script>
 </body>
